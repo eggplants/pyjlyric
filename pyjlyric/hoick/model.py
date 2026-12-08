@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from typing import Self
+
 from pydantic import RootModel, field_validator
-from typing_extensions import Self
 
 from pyjlyric.model import LyricPage, WithUrlText
 
