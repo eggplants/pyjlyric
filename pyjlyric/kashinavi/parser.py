@@ -44,31 +44,29 @@ class KashinaviLyricPageParser(BaseLyricPageParser):
         if bs is None:
             raise KashinaviLyricPageParserError from ConnectionError
 
-        overflow_div = select_one_tag(bs, "div[style*='overflow:hidden']")
+        info_div = select_one_tag(bs, "div:has(> h2)")
 
-        h2_span = select_one_tag(overflow_div, "h2 > span")
+        h2_span = select_one_tag(info_div, "h2 > span")
         title = re.sub(r"^「|」歌詞$", "", h2_span.text.strip()).strip()
 
-        artist_a = select_one_tag(overflow_div, "a[href*='/artist/']")
+        artist_a = select_one_tag(info_div, "a[href*='/artist/']")
         artist_link = artist_a.get("href")
         if not isinstance(artist_link, str):
             raise KashinaviLyricPageParserError from ValueError
         artist_text = artist_a.text.strip()
 
-        detail_inner = select_one_tag(overflow_div, "div")
         lyricist = ""
         composer = ""
-        for span in detail_inner.select("span"):
-            text = span.text.strip()
+        for text in info_div.stripped_strings:
             if text.startswith("作詞："):
-                lyricist = text[3:].strip()
+                lyricist = text.removeprefix("作詞：").strip()
             elif text.startswith("作曲："):
-                composer = text[3:].strip()
+                composer = text.removeprefix("作曲：").strip()
 
         if not lyricist or not composer:
             raise KashinaviLyricPageParserError from ValueError
 
-        lyric_div = select_one_tag(bs, "div[style*='user-select:none']")
+        lyric_div = select_one_tag(bs, "#kashi-body > div.kashi-japanese-block")
         lyric_sections: list[list[str]] = []
         current_lines: list[str] = []
         prev_was_br = False
